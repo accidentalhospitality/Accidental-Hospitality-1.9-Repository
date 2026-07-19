@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Accidental Hospitality</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=DM+Serif+Display:ital@0;1&family=Lora:ital,wght@0,400;0,500;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream:      #F5EFE3;
+      --parchment:  #EDE3CE;
+      --sand:       #D9C9A8;
+      --clay:       #B8956A;
+      --umber:      #8B6340;
+      --bark:       #5C3D20;
+      --char:       #1A1008;
+      --rust:       #B04E2A;
+      --rust-light: #C4633A;
+      --forest:     #3B5C35;
+      --forest-mid: #5A7A52;
+      --forest-light:#8A9E7C;
+      --warm-white: #FAF6EE;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--cream);
+      color: var(--char);
+      font-family: 'Lora', Georgia, serif;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.035'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 1000;
+      opacity: 0.6;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.25rem 3rem;
+      background: rgba(245, 239, 227, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(90,122,82,0.18);
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+    }
+
+    .nav-wordmark {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.1rem;
+      color: var(--bark);
+      letter-spacing: 0.01em;
+      line-height: 1.1;
+    }
+
+    .nav-wordmark span {
+      display: block;
+      font-family: 'Jost', sans-serif;
+      font-size: 0.58rem;
+      font-weight: 400;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--forest-mid);
+    }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 2.5rem;
+    }
+
+    nav ul a {
+      font-family: 'Jost', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 400;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--bark);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    nav ul a:hover { color: var(--rust); }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 8rem 4rem 6rem 6rem;
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-eyebrow {
+      font-family: 'Jost', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--forest-mid);
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      animation: fadeUp 0.8s ease forwards 0.2s;
+    }
+
+    .hero-heading {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(3rem, 5.5vw, 5.2rem);
+      line-height: 1.06;
+      color: var(--bark);
+      margin-bottom: 1.8rem;
+      opacity: 0;
+      animation: fadeUp 0.9s ease forwards 0.4s;
+    }
+
+    .hero-heading em {
+      font-style: italic;
+      color: var(--rust);
+    }
+
+    .hero-body {
+      font-size: 1.08rem;
+      line-height: 1.78;
+      color: var(--umber);
+      max-width: 420px;
+      margin-bottom: 2.8rem;
+      opacity: 0;
+      animation: fadeUp 0.9s ease forwards 0.6s;
+    }
+
+    .hero-cta {
+      display: flex;
+      gap: 1.2rem;
+      align-items: center;
+      opacity: 0;
+      animation: fadeUp 0.9s ease forwards 0.8s;
+    }
+
+    .btn-primary {
+      display: inline-block;
+      background: var(--forest);
+      color: var(--cream);
+      font-family: 'Jost', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      padding: 1rem 2.2rem;
+      text-decoration: none;
+      border: 2px solid var(--forest);
+      transition: all 0.25s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--rust);
+      border-color: var(--rust);
+    }
+
+    .btn-ghost {
+      font-family: 'Jost', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 400;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--umber);
+      text-decoration: none;
+      border-bottom: 1px solid var(--rust);
+      padding-bottom: 2px;
+      transition: color 0.2s, border-color 0.2s;
+    }
+
+    .btn-ghost:hover { color: var(--rust); border-color: var(--rust); }
+
+    .hero-right {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--parchment);
+      overflow: hidden;
+    }
+
+    .hero-right::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 25% 55%, rgba(176,78,42,0.09) 0%, transparent 60%),
+        radial-gradient(ellipse at 75% 25%, rgba(59,92,53,0.10) 0%, transparent 55%),
+        radial-gradient(ellipse at 60% 80%, rgba(90,122,82,0.07) 0%, transparent 50%);
+    }
+
+    .hero-logo-large {
+      width: min(440px, 82%);
+      opacity: 0;
+      animation: fadeIn 1.2s ease forwards 0.9s;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* ── DIVIDER ── */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+      padding: 0 6rem;
+      margin: 4rem 0;
+    }
+
+    .divider-line { flex: 1; height: 1px; }
+    .divider-line.rust { background: linear-gradient(to right, transparent, var(--rust), transparent); }
+    .divider-line.forest { background: linear-gradient(to right, transparent, var(--forest-mid), transparent); }
+    .divider-ornament { color: var(--clay); font-size: 1rem; }
+
+    /* ── ABOUT ── */
+    .section-about {
+      padding: 6rem 6rem;
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 5rem;
+      align-items: start;
+    }
+
+    .section-label {
+      font-family: 'Jost', sans-serif;
+      font-size: 0.68rem;
+      font-weight: 500;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+
+    .section-label.green { color: var(--forest-mid); }
+    .section-label.rust  { color: var(--rust); }
+
+    .section-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(2rem, 3.5vw, 3rem);
+      line-height: 1.15;
+      color: var(--bark);
+    }
+
+    .section-title em { font-style: italic; color: var(--rust); }
+    .section-title em.green { color: var(--forest-mid); }
+
+    .about-right p {
+      font-size: 1.05rem;
+      line-height: 1.82;
+      color: var(--umber);
+      margin-bottom: 1.4rem;
+    }
+
+    .pull-quote {
+      border-left: 3px solid var(--forest-mid);
+      padding: 0.8rem 0 0.8rem 1.8rem;
+      margin: 2rem 0;
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 1.22rem;
+      line-height: 1.55;
+      color: var(--bark);
+    }
+
+    /* ── SERVICES ── */
+    .section-services {
+      background: var(--forest);
+      padding: 6rem 6rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .section-services::before {
+      content: '';
+      position: absolute;
+      top: -60px; right: -60px;
+      width: 380px; height: 380px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(176,78,42,0.15) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .section-services::after {
+      content: '';
+      position: absolute;
+      bottom: -80px; left: -40px;
+      width: 300px; height: 300px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(217,201,168,0.06) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .services-header { margin-bottom: 4rem; }
+    .services-header .section-label { color: var(--forest-light); }
+    .services-header .section-title { color: var(--cream); }
+    .services-header .section-title em { color: var(--rust-light); }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+    }
+
+    .service-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(138,158,124,0.14);
+      padding: 2.5rem 2rem;
+      transition: background 0.3s ease;
+      cursor: default;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .service-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 3px;
+      height: 0;
+      background: var(--rust-light);
+      transition: height 0.3s ease;
+    }
+
+    .service-card:hover { background: rgba(176,78,42,0.10); }
+    .service-card:hover::before { height: 100%; }
+
+    .service-number {
+      font-family: 'DM Serif Display', serif;
+      font-size: 2.8rem;
+      color: rgba(138,158,124,0.3);
+      line-height: 1;
+      margin-bottom: 1.2rem;
+    }
+
+    .service-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.35rem;
+      color: var(--cream);
+      margin-bottom: 0.8rem;
+      line-height: 1.2;
+    }
+
+    .service-desc {
+      font-family: 'Lora', serif;
+      font-size: 0.88rem;
+      line-height: 1.78;
+      color: var(--sand);
+    }
+
+    /* ── PHILOSOPHY STRIP ── */
+    .philosophy-strip {
+      background: var(--bark);
+      padding: 5rem 6rem;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 3rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .philosophy-strip::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(176,78,42,0.08) 0%, transparent 50%, rgba(59,92,53,0.08) 100%);
+      pointer-events: none;
+    }
+
+    .phil-item { text-align: center; position: relative; z-index: 1; }
+
+    .phil-accent {
+      width: 36px;
+      height: 2px;
+      margin: 0 auto 1.2rem;
+    }
+
+    .phil-accent.rust-bar { background: var(--rust-light); }
+    .phil-accent.forest-bar { background: var(--forest-light); }
+
+    .phil-heading {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.25rem;
+      color: var(--cream);
+      margin-bottom: 0.6rem;
+    }
+
+    .phil-text {
+      font-family: 'Jost', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 300;
+      color: rgba(217,201,168,0.75);
+      letter-spacing: 0.03em;
+      line-height: 1.7;
+    }
+
+    /* ── CONTACT ── */
+    .section-contact {
+      padding: 8rem 6rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6rem;
+      align-items: center;
+    }
+
+    .contact-left p {
+      font-size: 1rem;
+      line-height: 1.75;
+      color: var(--umber);
+      margin-bottom: 2rem;
+      margin-top: 1.2rem;
+    }
+
+    .contact-form {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .form-field label {
+      font-family: 'Jost', sans-serif;
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--forest-mid);
+    }
+
+    .form-field input,
+    .form-field textarea,
+    .form-field select {
+      background: var(--parchment);
+      border: 1px solid var(--sand);
+      border-bottom: 2px solid var(--forest-light);
+      padding: 0.85rem 1rem;
+      font-family: 'Lora', serif;
+      font-size: 0.92rem;
+      color: var(--char);
+      outline: none;
+      transition: border-color 0.2s;
+      resize: none;
+      -webkit-appearance: none;
+    }
+
+    .form-field input:focus,
+    .form-field textarea:focus,
+    .form-field select:focus {
+      border-bottom-color: var(--rust);
+    }
+
+    .form-field textarea { min-height: 120px; }
+
+    .btn-submit {
+      display: inline-block;
+      background: var(--rust);
+      color: var(--cream);
+      font-family: 'Jost', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      padding: 1.1rem 2.5rem;
+      border: none;
+      cursor: pointer;
+      align-self: flex-start;
+      transition: background 0.25s;
+    }
+
+    .btn-submit:hover { background: var(--forest); }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--char);
+      padding: 3rem 6rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid rgba(90,122,82,0.2);
+    }
+
+    .footer-brand {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.1rem;
+      color: var(--sand);
+    }
+
+    .footer-brand span {
+      display: block;
+      font-family: 'Jost', sans-serif;
+      font-size: 0.6rem;
+      font-weight: 300;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--forest-light);
+      margin-top: 0.25rem;
+    }
+
+    .footer-copy {
+      font-family: 'Jost', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 300;
+      letter-spacing: 0.08em;
+      color: rgba(217,201,168,0.35);
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(22px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      nav { padding: 1rem 1.5rem; }
+      nav ul { gap: 1.5rem; }
+      .hero { grid-template-columns: 1fr; }
+      .hero-left { padding: 7rem 2rem 3rem; }
+      .hero-right { min-height: 55vw; }
+      .section-about, .section-contact { grid-template-columns: 1fr; gap: 2rem; padding: 4rem 2rem; }
+      .section-services { padding: 4rem 2rem; }
+      .services-grid { grid-template-columns: 1fr; }
+      .philosophy-strip { grid-template-columns: 1fr; padding: 3rem 2rem; }
+      .divider { padding: 0 2rem; }
+      footer { flex-direction: column; gap: 1rem; padding: 2rem; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a class="nav-logo" href="#">
+      <!-- Refined nav logomark -->
+      <svg width="34" height="34" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="50" cy="50" r="47" stroke="#B8956A" stroke-width="1.5"/>
+        <path d="M18 72 Q50 18 82 72" stroke="#5C3D20" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        <path d="M28 72 Q50 30 72 72" stroke="#5A7A52" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <path d="M38 72 Q50 42 62 72" stroke="#D9C9A8" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+        <line x1="14" y1="75" x2="86" y2="75" stroke="#5C3D20" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="30" y1="75" x2="26" y2="88" stroke="#5C3D20" stroke-width="2" stroke-linecap="round"/>
+        <line x1="70" y1="75" x2="74" y2="88" stroke="#5C3D20" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="50" cy="22" r="5" fill="#B04E2A"/>
+        <circle cx="50" cy="22" r="9" stroke="#B04E2A" stroke-width="0.8" stroke-opacity="0.35"/>
+      </svg>
+      <div class="nav-wordmark">
+        Accidental Hospitality
+        <span>Consulting</span>
+      </div>
+    </a>
+    <ul>
+      <li><a href="#about">About</a></li>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-left">
+      <p class="hero-eyebrow">Hospitality Consulting</p>
+      <h1 class="hero-heading">
+        Expertise that feels like<br>
+        <em>second nature.</em>
+      </h1>
+      <p class="hero-body">
+        Some people can't help making guests feel at home. We built a consultancy around that instinct — helping restaurants and hospitality operators find the systems, culture, and clarity they've been missing.
+      </p>
+      <div class="hero-cta">
+        <a href="#contact" class="btn-primary">Work With Us</a>
+        <a href="#services" class="btn-ghost">Our Services</a>
+      </div>
+    </div>
+
+    <div class="hero-right">
+      <!-- REFINED LARGE LOGO -->
+      <svg class="hero-logo-large" viewBox="0 0 500 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+
+        <!-- Outer decorative ring — dashed sand -->
+        <circle cx="250" cy="250" r="234" stroke="#D9C9A8" stroke-width="1" stroke-dasharray="5 5"/>
+        <!-- Inner ring — clay -->
+        <circle cx="250" cy="250" r="222" stroke="#B8956A" stroke-width="0.6"/>
+
+        <!-- Three nested arcs — the table/gathering -->
+        <!-- Arc 1: boldest, bark -->
+        <path d="M88 318 Q250 72 412 318" stroke="#5C3D20" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        <!-- Arc 2: forest green — the new accent -->
+        <path d="M125 318 Q250 115 375 318" stroke="#5A7A52" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <!-- Arc 3: lightest, sand -->
+        <path d="M165 318 Q250 158 335 318" stroke="#D9C9A8" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+
+        <!-- Table surface line -->
+        <line x1="76" y1="323" x2="424" y2="323" stroke="#5C3D20" stroke-width="3" stroke-linecap="round"/>
+
+        <!-- Table legs — tapered feel -->
+        <line x1="158" y1="323" x2="142" y2="375" stroke="#5C3D20" stroke-width="2.2" stroke-linecap="round"/>
+        <line x1="342" y1="323" x2="358" y2="375" stroke="#5C3D20" stroke-width="2.2" stroke-linecap="round"/>
+
+        <!-- The "accidental" spark — rust dot, refined -->
+        <circle cx="250" cy="106" r="11" fill="#B04E2A"/>
+        <circle cx="250" cy="106" r="19" stroke="#B04E2A" stroke-width="1" stroke-opacity="0.25"/>
+        <circle cx="250" cy="106" r="28" stroke="#B04E2A" stroke-width="0.5" stroke-opacity="0.12"/>
+
+        <!-- Leaf accents — forest green, more refined -->
+        <ellipse cx="122" cy="268" rx="22" ry="7" fill="#3B5C35" fill-opacity="0.35" transform="rotate(-35 122 268)"/>
+        <ellipse cx="112" cy="258" rx="14" ry="5" fill="#5A7A52" fill-opacity="0.25" transform="rotate(-35 112 258)"/>
+        <ellipse cx="378" cy="268" rx="22" ry="7" fill="#3B5C35" fill-opacity="0.35" transform="rotate(35 378 268)"/>
+        <ellipse cx="388" cy="258" rx="14" ry="5" fill="#5A7A52" fill-opacity="0.25" transform="rotate(35 388 258)"/>
+
+        <!-- Brand text -->
+        <text x="250" y="416" text-anchor="middle"
+              font-family="DM Serif Display, serif"
+              font-size="24"
+              fill="#5C3D20"
+              letter-spacing="2">Accidental</text>
+        <text x="250" y="445" text-anchor="middle"
+              font-family="DM Serif Display, serif"
+              font-style="italic"
+              font-size="24"
+              fill="#B04E2A"
+              letter-spacing="2">Hospitality</text>
+        <!-- Small rule between text and CONSULTING -->
+        <line x1="200" y1="453" x2="300" y2="453" stroke="#8A9E7C" stroke-width="0.75"/>
+        <text x="250" y="466" text-anchor="middle"
+              font-family="Jost, sans-serif"
+              font-size="9"
+              fill="#5A7A52"
+              letter-spacing="5"
+              font-weight="400">CONSULTING</text>
+
+      </svg>
+    </div>
+  </section>
+
+  <!-- DUAL-COLOR DIVIDER -->
+  <div class="divider">
+    <div class="divider-line rust"></div>
+    <div class="divider-ornament">◆</div>
+    <div class="divider-line forest"></div>
+  </div>
+
+  <!-- ABOUT -->
+  <section class="section-about" id="about">
+    <div class="about-left">
+      <p class="section-label green">Who We Are</p>
+      <h2 class="section-title">Built from the floor up,<br><em class="green">not the boardroom.</em></h2>
+    </div>
+    <div class="about-right">
+      <p>
+        Accidental Hospitality was born out of a simple observation: the best guest experiences aren't engineered — they're grown from culture, habit, and genuine care. But culture needs structure to survive at scale.
+      </p>
+      <div class="pull-quote">
+        "Great hospitality isn't what you do when someone's watching. It's what happens when no one is."
+      </div>
+      <p>
+        We partner with independent operators, growing multi-unit groups, and the people who run them — to build systems that feel human, teams that own their work, and operations that can actually breathe.
+      </p>
+      <p>
+        No templates. No generic playbooks. Just clear eyes, hard-won experience, and the kind of honesty that moves things forward.
+      </p>
+    </div>
+  </section>
+
+  <!-- SERVICES — forest background -->
+  <section class="section-services" id="services">
+    <div class="services-header">
+      <p class="section-label">What We Do</p>
+      <h2 class="section-title">Services built for<br><em>operators, by operators.</em></h2>
+    </div>
+    <div class="services-grid">
+      <div class="service-card">
+        <div class="service-number">01</div>
+        <div class="service-title">Operations Assessment</div>
+        <p class="service-desc">A clear-eyed audit of how your restaurant actually runs — from floor flow and labor structure to menu efficiency and guest touchpoints. We find the gaps before they become crises.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-number">02</div>
+        <div class="service-title">Leadership & Team Development</div>
+        <p class="service-desc">We help managers lead instead of just manage — building accountability frameworks, coaching cadences, and team cultures that don't rely on one person to hold everything together.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-number">03</div>
+        <div class="service-title">Systems & Standards</div>
+        <p class="service-desc">SOPs that people actually follow. Training programs that stick. Opening playbooks that scale. We translate your vision into documented, repeatable standards that travel beyond you.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-number">04</div>
+        <div class="service-title">New Opening Support</div>
+        <p class="service-desc">From pre-opening checklists to the first full month of service, we embed alongside your team to set the tone, troubleshoot in real time, and build the habits that define your culture.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-number">05</div>
+        <div class="service-title">Financial Clarity</div>
+        <p class="service-desc">P&L literacy, cost control strategies, menu engineering, and labor modeling — translated from spreadsheets into decisions your whole leadership team can act on.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-number">06</div>
+        <div class="service-title">Embedded Partnership</div>
+        <p class="service-desc">For operators who want more than a report. We work alongside you for 90–120 days — on the floor, in the office, at the table — building change from the inside out.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PHILOSOPHY STRIP — bark background -->
+  <div class="philosophy-strip">
+    <div class="phil-item">
+      <div class="phil-accent rust-bar"></div>
+      <div class="phil-heading">Honest First</div>
+      <p class="phil-text">We tell you what you need to hear, with enough context to actually do something about it.</p>
+    </div>
+    <div class="phil-item">
+      <div class="phil-accent forest-bar"></div>
+      <div class="phil-heading">Embedded, Not Advisory</div>
+      <p class="phil-text">We don't drop off decks. We show up, roll up our sleeves, and stay until things move.</p>
+    </div>
+    <div class="phil-item">
+      <div class="phil-accent rust-bar"></div>
+      <div class="phil-heading">Human at the Core</div>
+      <p class="phil-text">Systems serve people. Culture outlasts process. We keep both in balance, always.</p>
+    </div>
+  </div>
+
+  <!-- CONTACT -->
+  <section class="section-contact" id="contact">
+    <div class="contact-left">
+      <p class="section-label rust">Get In Touch</p>
+      <h2 class="section-title">Let's start with an<em> honest conversation.</em></h2>
+      <p>
+        Whether you're navigating a rocky transition, planning an opening, or just know something isn't working — we'd love to hear about it. No pitch, no pressure.
+      </p>
+      <a href="mailto:hello@accidentalhospitality.com" class="btn-ghost">hello@accidentalhospitality.com</a>
+    </div>
+    <div class="contact-right">
+      <form class="contact-form" onsubmit="return false;">
+        <div class="form-row">
+          <div class="form-field">
+            <label>First Name</label>
+            <input type="text" placeholder="Your first name"/>
+          </div>
+          <div class="form-field">
+            <label>Last Name</label>
+            <input type="text" placeholder="Your last name"/>
+          </div>
+        </div>
+        <div class="form-field">
+          <label>Email</label>
+          <input type="email" placeholder="you@restaurant.com"/>
+        </div>
+        <div class="form-field">
+          <label>What brings you here?</label>
+          <select>
+            <option value="">Select a topic...</option>
+            <option>Operations Assessment</option>
+            <option>Leadership Development</option>
+            <option>New Opening Support</option>
+            <option>Embedded Partnership</option>
+            <option>Just exploring</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Tell us about your situation</label>
+          <textarea placeholder="Tell us about your restaurant, your team, and what's on your mind..."></textarea>
+        </div>
+        <button type="submit" class="btn-submit">Send It</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-brand">
+      Accidental Hospitality
+      <span>© 2026 · All rights reserved</span>
+    </div>
+    <p class="footer-copy">accidentalhospitality.com</p>
+  </footer>
+
+</body>
+</html>
